@@ -1,0 +1,130 @@
+# Editor and OS
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.orig
+*.bak
+*.swp
+*.swo
+
+# Build artifacts - static libs and objects
+*.a
+*.lib
+*.o
+*.obj
+*.lo
+*.la
+*.exp
+
+# Qt
+*.qm
+.qmake.stash
+*.pro.user
+*.pro.user*
+*.autosave
+moc_*.cpp
+moc_*.cxx
+qrc_*.cpp
+ui_*.h
+
+# Makefiles (generated)
+Makefile*
+*.make
+
+# Project-specific generated files
+src/core/i18n_release
+src/main/extensions.h
+src/*/executablesnames.h
+releasenotes/changelog.html
+releasenotes/recentchangelog.html
+
+# Qt Single Application temporals
+bin/*.dylib
+src/thirdparty/qtsingleapplication/buildlib/*/
+
+# Build and output directories
+tmp/
+bin/
+linuxpackage/
+[Dd]ebug/
+[Rr]elease/
+[Bb]uild/
+[Bb]uilds/
+x64/
+x86/
+.vs/
+ipch/
+**/[Dd]ebug/
+**/[Rr]elease/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/x64/
+**/x86/
+**/.vs/
+**/ipch/
+*.tlog
+*.lastbuildstate
+*.recipe
+*.log
+
+# macOS / Xcode
+src/main/*.xcodeproj
+src/main/Info.plist
+bin/*.app/
+src/external/celabelsymbols
+
+# Qt Creator
+*.pro.user*
+
+# Visual Studio
+*.ib_pdb_index
+*.idb
+*.ilk
+*.pdb
+*.sln
+*.suo
+*.vcproj
+*vcproj.*.*.user
+*.vcxproj
+*.vcxproj.*
+*.ncb
+*.sdf
+*.opensdf
+vcxproj.*
+fixdebug*
+sys$command
+
+# Windows DLLs (generated)
+*.dll
+
+# Application executables
+bin/*.exe
+bin/dicomviewer
+bin/dicomviewer_lite
+bin/*.so*
+bin/*.dll
+
+# Testing
+tests/auto/*.log
+tests/auto/autotests
+tests/auto/autotests.exe
+tests/auto/autotests.exp
+
+# Misc
+*.tmp
+*.manifest
+bin/*manifest*
+tests/auto/*manifest*
+
+# Python (e.g. strip_comments.py)
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.pyo
+venv/
+.venv/
+.env/
+
+dependency/
