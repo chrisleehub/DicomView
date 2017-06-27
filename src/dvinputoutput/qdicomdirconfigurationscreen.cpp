@@ -1,0 +1,295 @@
+﻿#include "qdicomdirconfigurationscreen.h"
+
+#include <QFileDialog>
+
+#include "inputoutputsettings.h"
+#include "logging.h"
+#include "converttodicomdir.h"
+
+namespace dview {
+
+QDICOMDIRConfigurationScreen::QDICOMDIRConfigurationScreen(QWidget *parent)
+ : QWidget(parent)
+{
+    setupUi(this);
+    m_burningApplicationPathValidationLabel->setVisible(false);
+    m_burningApplicationPathValidationIcon->setVisible(false);
+    m_copyFolderContentValidationLabel->setVisible(false);
+    m_copyFolderContentValidationIcon->setVisible(false);
+    createConnections();
+    loadDICOMDIRDefaults();
+    setupSettingsUpdatesConnections();
+}
+
+QDICOMDIRConfigurationScreen::~QDICOMDIRConfigurationScreen()
+{
+}
+
+void QDICOMDIRConfigurationScreen::createConnections()
+{
+    
+    connect(m_buttonExaminateBurningApplication, SIGNAL(clicked()), SLOT(examinateDICOMDIRBurningApplicationPath()));
+    connect(m_buttonExaminateDICOMDIRFolderPathToCopy, SIGNAL(clicked()), SLOT(examinateDICOMDIRFolderPathToCopy()));
+}
+
+void QDICOMDIRConfigurationScreen::setupSettingsUpdatesConnections()
+{
+    
+    connect(m_checkBoxConvertDICOMDIRImagesToLittleEndian, SIGNAL(clicked(bool)), SLOT(updateExplicitLittleEndianSetting(bool)));
+    
+    connect(m_textBurningApplicationPath, SIGNAL(textChanged(QString)), SLOT(checkAndUpdateBurningApplicationPathSetting(QString)));
+    connect(m_textBurningApplicationParameters, SIGNAL(editingFinished()), SLOT(updateBurningApplicationParametersSetting()));
+    connect(m_checkBoxHasDifferentCDDVDParameteres, SIGNAL(clicked(bool)), SLOT(updateDifferentCDDVDParametersSetting(bool)));
+    connect(m_textBurningApplicationCDParameters, SIGNAL(editingFinished()), SLOT(updateBurningApplicationCDParametersSetting()));
+    connect(m_textBurningApplicationDVDParameters, SIGNAL(editingFinished()), SLOT(updateBurningApplicationDVDParametersSetting()));
+    
+    connect(m_checkBoxCopyFolderContentToDICOMDIRUsbHardDisk, SIGNAL(clicked(bool)), SLOT(updateCopyContentsFromUSBOrHardDiskSetting(bool)));
+    connect(m_checkBoxCopyFolderContentToDICOMDIRCdDvd, SIGNAL(clicked(bool)), SLOT(updateCopyContentsFromCDOrDVDSetting(bool)));
+    connect(m_textDICOMDIRFolderPathToCopy, SIGNAL(textChanged(QString)), SLOT(checkAndUpdateCopyFolderContentPathSetting(QString)));
+}
+
+void QDICOMDIRConfigurationScreen::loadDICOMDIRDefaults()
+{
+    Settings settings;
+
+    m_textBurningApplicationPath->setText(settings.getValue(InputOutputSettings::DICOMDIRBurningApplicationPathKey).toString());
+    m_textBurningApplicationParameters->setText(settings.getValue(InputOutputSettings::DICOMDIRBurningApplicationParametersKey).toString());
+    m_textBurningApplicationCDParameters->setText(settings.getValue(InputOutputSettings::DICOMDIRBurningApplicationCDParametersKey).toString());
+    m_textBurningApplicationDVDParameters->setText(settings.getValue(InputOutputSettings::DICOMDIRBurningApplicationDVDParametersKey).toString());
+
+    bool hasDifferentCDDVDParameters = settings.getValue(InputOutputSettings::DICOMDIRBurningApplicationHasDifferentCDDVDParametersKey).toBool();
+
+    m_textBurningApplicationCDParameters->setEnabled(hasDifferentCDDVDParameters);
+    m_textBurningApplicationDVDParameters->setEnabled(hasDifferentCDDVDParameters);
+    m_checkBoxHasDifferentCDDVDParameteres->setChecked(hasDifferentCDDVDParameters);
+
+    m_checkBoxConvertDICOMDIRImagesToLittleEndian->setChecked(settings.getValue(InputOutputSettings::ConvertDICOMDIRImagesToLittleEndianKey).toBool());
+
+    if (m_textBurningApplicationPath->text().endsWith("k3b"))
+    {
+        m_burningApplicationDownloadURL->setText("<a href='http://k3b.plainblack.com'> k3b.plainblack.com </a>");
+    }
+    else
+    {
+        if (m_textBurningApplicationPath->text().endsWith("ImgBurn.exe"))
+        {
+            m_burningApplicationDownloadURL->setText("<a href='http://www.imgburn.com'> www.imgburn.com </a>");
+        }
+        else
+        {
+            if (m_textBurningApplicationPath->text().endsWith("Burn"))
+            {
+                m_burningApplicationDownloadURL->setText("<a href='http://burn-osx.sourceforge.net'> burn-osx.sourceforge.net </a>");
+            }
+            else
+            {
+                m_burningApplicationDownloadURLLabel->setVisible(false);
+                m_burningApplicationDownloadURL->setVisible(false);
+            }
+        }
+    }
+
+    m_checkBoxCopyFolderContentToDICOMDIRCdDvd->setChecked(settings.getValue(InputOutputSettings::CopyFolderContentToDICOMDIROnCDOrDVD).toBool());
+    m_checkBoxCopyFolderContentToDICOMDIRUsbHardDisk->setChecked(settings.getValue(InputOutputSettings::CopyFolderContentToDICOMDIROnUSBOrHardDisk).toBool());
+    m_textDICOMDIRFolderPathToCopy->setText(settings.getValue(InputOutputSettings::DICOMDIRFolderPathToCopy).toString());
+    
+    
+    validateCopyFolderContentPath(m_textDICOMDIRFolderPathToCopy->text());
+    updateCopyFolderContentPathOptions();
+}
+
+void QDICOMDIRConfigurationScreen::enableCopyFolderContentPathWidgets(bool enable)
+{
+    m_textDICOMDIRFolderPathToCopy->setEnabled(enable);
+    m_buttonExaminateDICOMDIRFolderPathToCopy->setEnabled(enable);
+    m_copyFolderContentValidationLabel->setEnabled(enable);
+    m_copyFolderContentValidationIcon->setEnabled(enable);
+}
+
+void QDICOMDIRConfigurationScreen::updateCopyFolderContentPathOptions()
+{
+    if (m_checkBoxCopyFolderContentToDICOMDIRCdDvd->isChecked() || m_checkBoxCopyFolderContentToDICOMDIRUsbHardDisk->isChecked())
+    {
+        enableCopyFolderContentPathWidgets(true);
+        validateCopyFolderContentPath(m_textDICOMDIRFolderPathToCopy->text());
+    }
+    else
+    {
+        enableCopyFolderContentPathWidgets(false);
+        if (m_textDICOMDIRFolderPathToCopy->text().isEmpty())
+        {
+            m_copyFolderContentValidationLabel->setVisible(false);
+            m_copyFolderContentValidationIcon->setVisible(false);
+        }
+    }
+}
+
+bool QDICOMDIRConfigurationScreen::validateBurningApplicationPath(const QString &path)
+{
+    if (!QFile::exists(path))
+    {
+        m_burningApplicationPathValidationLabel->setText(tr("Invalid burning application path."));
+        m_burningApplicationPathValidationLabel->setVisible(true);
+        m_burningApplicationPathValidationIcon->setVisible(true);
+        return false;
+    }
+
+    QFileInfo burningApplicationPathInfo(path);
+    if (!burningApplicationPathInfo.isFile() || !burningApplicationPathInfo.isExecutable())
+    {
+        m_burningApplicationPathValidationLabel->setText(tr("Burning application path has to point to an executable file."));
+        m_burningApplicationPathValidationLabel->setVisible(true);
+        m_burningApplicationPathValidationIcon->setVisible(true);
+        return false;
+    }
+    
+    m_burningApplicationPathValidationLabel->setVisible(false);
+    m_burningApplicationPathValidationIcon->setVisible(false);
+    return true;
+}
+
+bool QDICOMDIRConfigurationScreen::validateCopyFolderContentPath(const QString &path)
+{
+    if (!path.isEmpty())
+    {
+        if (!QFile::exists(path))
+        {
+            m_copyFolderContentValidationLabel->setText(tr("Invalid path."));
+            m_copyFolderContentValidationLabel->setVisible(true);
+            m_copyFolderContentValidationIcon->setVisible(true);
+            return false;
+        }
+        else if (!ConvertToDicomdir().AreValidRequirementsOfFolderContentToCopyToDICOMDIR(path))
+        {
+            
+            
+            m_copyFolderContentValidationLabel->setText(tr("This folder has invalid content. The folder cannot contain any item called DICOM or DICOMDIR."));
+            m_copyFolderContentValidationLabel->setVisible(true);
+            m_copyFolderContentValidationIcon->setVisible(true);
+            return false;
+        }
+    }
+    else
+    {
+        m_copyFolderContentValidationLabel->setText(tr("Please, enter the path of the folder to copy to DICOMDIR."));
+        m_copyFolderContentValidationLabel->setVisible(true);
+        m_copyFolderContentValidationIcon->setVisible(true);
+        return false;
+    }
+
+    m_copyFolderContentValidationLabel->setVisible(false);
+    m_copyFolderContentValidationIcon->setVisible(false);
+    return true;
+}
+
+void QDICOMDIRConfigurationScreen::examinateDICOMDIRBurningApplicationPath()
+{
+    Settings settings;
+
+    
+    
+    QFileDialog *dialog = new QFileDialog(0, QFileDialog::tr("Open"),
+                                          settings.getValue(InputOutputSettings::DICOMDIRBurningApplicationPathKey).toString(), "");
+    dialog->setFileMode(QFileDialog::ExistingFile);
+
+    if (dialog->exec() == QDialog::Accepted)
+    {
+        if (!dialog->selectedFiles().empty())
+        {
+            QString burningApplicationPath = dialog->selectedFiles().takeFirst();
+            QFileInfo infoBurningApplicationFile(burningApplicationPath);
+            
+            if (infoBurningApplicationFile.isBundle())
+            {
+                
+                
+                
+                burningApplicationPath = burningApplicationPath + "/Contents/MacOS/" + infoBurningApplicationFile.bundleName();
+            }
+
+            m_textBurningApplicationPath->setText(burningApplicationPath);
+        }
+    }
+    delete dialog;
+}
+
+void QDICOMDIRConfigurationScreen::examinateDICOMDIRFolderPathToCopy()
+{
+    QString folderPathToCopy = QFileDialog::getExistingDirectory(0, tr("Folder to copy to DICOMDIR..."), m_textDICOMDIRFolderPathToCopy->text());
+
+    if (!folderPathToCopy.isEmpty())
+    {
+        m_textDICOMDIRFolderPathToCopy->setText(QDir::toNativeSeparators(folderPathToCopy));
+    }
+}
+
+void QDICOMDIRConfigurationScreen::updateExplicitLittleEndianSetting(bool enable)
+{
+    Settings settings;
+    settings.setValue(InputOutputSettings::ConvertDICOMDIRImagesToLittleEndianKey, enable);
+}
+
+void QDICOMDIRConfigurationScreen::checkAndUpdateBurningApplicationPathSetting(const QString &text)
+{
+    if (validateBurningApplicationPath(text))
+    {
+        Settings settings;
+        settings.setValue(InputOutputSettings::DICOMDIRBurningApplicationPathKey, text);
+        INFO_LOG("Updated burning application path: " + text);
+    }
+}
+
+void QDICOMDIRConfigurationScreen::updateBurningApplicationParametersSetting()
+{
+    Settings settings;
+    settings.setValue(InputOutputSettings::DICOMDIRBurningApplicationParametersKey, m_textBurningApplicationParameters->text());
+    INFO_LOG("Updated burning application parameters: " + m_textBurningApplicationParameters->text());
+}
+
+void QDICOMDIRConfigurationScreen::updateDifferentCDDVDParametersSetting(bool enable)
+{
+    Settings settings;
+    settings.setValue(InputOutputSettings::DICOMDIRBurningApplicationHasDifferentCDDVDParametersKey, enable);
+}
+
+void QDICOMDIRConfigurationScreen::updateBurningApplicationCDParametersSetting()
+{
+    Settings settings;
+    settings.setValue(InputOutputSettings::DICOMDIRBurningApplicationCDParametersKey, m_textBurningApplicationCDParameters->text());
+    INFO_LOG("Updated burning application parameters (CD specific): " + m_textBurningApplicationCDParameters->text());
+}
+
+void QDICOMDIRConfigurationScreen::updateBurningApplicationDVDParametersSetting()
+{
+    Settings settings;
+    settings.setValue(InputOutputSettings::DICOMDIRBurningApplicationDVDParametersKey, m_textBurningApplicationDVDParameters->text());
+    INFO_LOG("Updated burning application parameters (DVD specific): " + m_textBurningApplicationDVDParameters->text());
+}
+
+void QDICOMDIRConfigurationScreen::checkAndUpdateCopyFolderContentPathSetting(const QString &text)
+{
+    if (validateCopyFolderContentPath(text))
+    {
+        Settings settings;
+        settings.setValue(InputOutputSettings::DICOMDIRFolderPathToCopy, text);
+        INFO_LOG("Updated folder to add content from to DICOMDIR: " + text);
+    }
+}
+
+void QDICOMDIRConfigurationScreen::updateCopyContentsFromUSBOrHardDiskSetting(bool enable)
+{
+    Settings settings;
+    settings.setValue(InputOutputSettings::CopyFolderContentToDICOMDIROnUSBOrHardDisk, enable);
+    validateCopyFolderContentPath(m_textDICOMDIRFolderPathToCopy->text());
+    updateCopyFolderContentPathOptions();
+}
+
+void QDICOMDIRConfigurationScreen::updateCopyContentsFromCDOrDVDSetting(bool enable)
+{
+    Settings settings;
+    settings.setValue(InputOutputSettings::CopyFolderContentToDICOMDIROnCDOrDVD, enable);
+    validateCopyFolderContentPath(m_textDICOMDIRFolderPathToCopy->text());
+    updateCopyFolderContentPathOptions();
+}
+
+};
