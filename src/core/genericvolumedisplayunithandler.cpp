@@ -1,0 +1,219 @@
+﻿#include "genericvolumedisplayunithandler.h"
+
+#include "mathtools.h"
+#include "logging.h"
+#include "volumedisplayunit.h"
+#include "imagepipeline.h"
+#include "transferfunctionmodel.h"
+#include "transferfunctionmodelfiller.h"
+#include "volume.h"
+
+#include <vtkImageProperty.h>
+#include <vtkImageSlice.h>
+#include <vtkImageSliceCollection.h>
+#include <vtkImageStack.h>
+
+namespace dview {
+
+GenericVolumeDisplayUnitHandler::GenericVolumeDisplayUnitHandler(QObject *parent)
+    : QObject(parent)
+{
+    m_transferFunctionModel = new TransferFunctionModel();
+    m_imageStack = vtkImageStack::New();
+    TransferFunctionModelFiller().add2DTransferFunctions(getTransferFunctionModel());
+}
+
+GenericVolumeDisplayUnitHandler::~GenericVolumeDisplayUnitHandler()
+{
+    removeDisplayUnits();
+    delete m_transferFunctionModel;
+    m_imageStack->Delete();
+}
+
+void GenericVolumeDisplayUnitHandler::setInput(Volume *input)
+{
+    removeDisplayUnits();
+    addDisplayUnit(input);
+    setupDisplayUnits();
+}
+
+void GenericVolumeDisplayUnitHandler::setInputs(QList<Volume*> inputs)
+{
+    removeDisplayUnits();
+
+    int supportedNumberOfInputs = qBound(0, inputs.size(), getMaximumNumberOfInputs());
+    
+    if (supportedNumberOfInputs < inputs.size())
+    {
+        DEBUG_LOG(QString("The number of the given inputs (%1) exceeds the maximum of the handler (%2). There will be only %2 handled.")
+            .arg(inputs.size()).arg(getMaximumNumberOfInputs()));
+    }
+    
+    for (int i = 0; i < supportedNumberOfInputs; ++i)
+    {
+        addDisplayUnit(inputs.at(i));
+    }
+    setupDisplayUnits();
+}
+
+bool GenericVolumeDisplayUnitHandler::hasInput() const
+{
+    return getNumberOfInputs() > 0;
+}
+
+int GenericVolumeDisplayUnitHandler::getNumberOfInputs() const
+{
+    return m_displayUnits.count();
+}
+
+VolumeDisplayUnit* GenericVolumeDisplayUnitHandler::getMainVolumeDisplayUnit() const
+{
+    return getVolumeDisplayUnit(0);
+}
+
+VolumeDisplayUnit* GenericVolumeDisplayUnitHandler::getVolumeDisplayUnit(int i) const
+{
+    if (MathTools::isInsideRange(i, 0, m_displayUnits.count() - 1))
+    {
+        return m_displayUnits.at(i);
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+QList<VolumeDisplayUnit*> GenericVolumeDisplayUnitHandler::getVolumeDisplayUnitList() const
+{
+    return m_displayUnits;
+}
+
+int GenericVolumeDisplayUnitHandler::getMaximumNumberOfInputs() const
+{
+    return std::numeric_limits<int>::max();
+}
+
+vtkImageSlice* GenericVolumeDisplayUnitHandler::getImageProp() const
+{
+    return m_imageStack;
+}
+
+TransferFunctionModel* GenericVolumeDisplayUnitHandler::getTransferFunctionModel() const
+{
+    return m_transferFunctionModel;
+}
+
+void GenericVolumeDisplayUnitHandler::removeDisplayUnits()
+{
+    foreach (VolumeDisplayUnit *unit, m_displayUnits)
+    {
+        removeImageSliceFromStack(unit->getImageStack());
+        delete unit;
+    }
+    m_displayUnits.clear();
+}
+
+void GenericVolumeDisplayUnitHandler::addDisplayUnit(Volume *input)
+{
+    if (!input)
+    {
+        return;
+    }
+
+    VolumeDisplayUnit *displayUnit = new VolumeDisplayUnit();
+    
+    m_displayUnits << displayUnit;
+    connect(displayUnit, &VolumeDisplayUnit::imageStackChanged, this, &GenericVolumeDisplayUnitHandler::rebuildImageStack);
+    displayUnit->setVolume(input);
+}
+
+void GenericVolumeDisplayUnitHandler::addImageSliceToStack(vtkImageSlice *imageSlice)
+{
+    if (auto stack = vtkImageStack::SafeDownCast(imageSlice))
+    {
+        vtkCollectionSimpleIterator it;
+        stack->GetImages()->InitTraversal(it);
+
+        while (auto *slice = stack->GetImages()->GetNextImage(it))
+        {
+            addImageSliceToStack(slice);
+        }
+    }
+    else
+    {
+        m_imageStack->AddImage(imageSlice);
+    }
+}
+
+void GenericVolumeDisplayUnitHandler::removeImageSliceFromStack(vtkImageSlice *imageSlice)
+{
+    if (auto stack = vtkImageStack::SafeDownCast(imageSlice))
+    {
+        vtkCollectionSimpleIterator it;
+        stack->GetImages()->InitTraversal(it);
+
+        while (auto *slice = stack->GetImages()->GetNextImage(it))
+        {
+            removeImageSliceFromStack(slice);
+        }
+    }
+    else
+    {
+        m_imageStack->RemoveImage(imageSlice);
+    }
+}
+
+void GenericVolumeDisplayUnitHandler::setupDisplayUnits()
+{
+    updateMainDisplayUnitIndex();
+    rebuildImageStack();
+    setupDefaultOpacities();
+    initializeTransferFunctions();
+}
+
+void GenericVolumeDisplayUnitHandler::updateLayerNumbers()
+{
+    vtkCollectionSimpleIterator it;
+    m_imageStack->GetImages()->InitTraversal(it);
+    int i = 0;
+
+    while (auto *slice = m_imageStack->GetImages()->GetNextImage(it))
+    {
+        slice->GetProperty()->SetLayerNumber(i);
+        i++;
+    }
+}
+
+void GenericVolumeDisplayUnitHandler::setupDefaultOpacities()
+{
+    
+    for (int i = 0; i < getNumberOfInputs(); i++)
+    {
+        m_displayUnits.at(i)->setOpacity(1.0);
+    }
+}
+
+void GenericVolumeDisplayUnitHandler::initializeTransferFunctions()
+{
+    
+    foreach (VolumeDisplayUnit *unit, m_displayUnits)
+    {
+        unit->clearTransferFunction();
+    }
+
+    setupDefaultTransferFunctions();
+}
+
+void GenericVolumeDisplayUnitHandler::rebuildImageStack()
+{
+    m_imageStack->GetImages()->RemoveAllItems();
+
+    foreach (VolumeDisplayUnit *unit, m_displayUnits)
+    {
+        addImageSliceToStack(unit->getImageStack());
+    }
+
+    updateLayerNumbers();
+}
+
+} 
