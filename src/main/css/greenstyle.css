@@ -1,0 +1,118 @@
+/* Green awesome color style - application-wide */
+QMainWindow, QWidget {
+    /* Keep the app background neutral (not green) */
+    background-color: #101418;
+}
+QMenuBar {
+    background-color: #0f172a;
+    color: #e5e7eb;
+}
+QMenuBar::item:selected {
+    background-color: #166534;
+    color: #ffffff;
+}
+QMenu {
+    background-color: #111827;
+    color: #e5e7eb;
+}
+QMenu::item:selected {
+    background-color: #166534;
+    color: #ffffff;
+}
+QToolButton, QPushButton {
+    /* Keep buttons green; icon and text use soft green */
+    background-color: #166534;
+    color: #4ade80;
+    border: 1px solid #14532d;
+    border-radius: 4px;
+}
+QToolButton:hover, QPushButton:hover {
+    background-color: #15803d;
+    color: #86efac;
+    border-color: #22c55e;
+}
+QToolButton:checked, QPushButton:checked {
+    background-color: #22c55e;
+    color: #bbf7d0;
+    border: 2px solid #4ade80;
+    border-radius: 4px;
+}
+QToolButton:checked:hover, QPushButton:checked:hover {
+    background-color: #16a34a;
+    color: #dcfce7;
+    border-color: #86efac;
+}
+QToolButton:pressed, QPushButton:pressed {
+    background-color: #14532d;
+    color: #4ade80;
+}
+QComboBox {
+    background-color: #111827;
+    color: #e5e7eb;
+    border: 1px solid #334155;
+    border-radius: 4px;
+}
+QComboBox:hover {
+    background-color: #0b1220;
+}
+QTabWidget::pane {
+    background-color: #0b1220;
+    border: 1px solid #334155;
+}
+QTabBar::tab {
+    background-color: #111827;
+    color: #e5e7eb;
+    padding: 6px 12px;
+}
+QTabBar::tab:selected {
+    background-color: #166534;
+    color: #ffffff;
+}
+QTabBar::tab:hover:!selected {
+    background-color: #0b1220;
+}
+QScrollBar:vertical {
+    background-color: #0f172a;
+    width: 12px;
+    border-radius: 6px;
+}
+QScrollBar::handle:vertical {
+    background-color: #166534;
+    border-radius: 5px;
+    min-height: 24px;
+}
+QScrollBar::handle:vertical:hover {
+    background-color: #22c55e;
+}
+QScrollBar:horizontal {
+    background-color: #0f172a;
+    height: 12px;
+    border-radius: 6px;
+}
+QScrollBar::handle:horizontal {
+    background-color: #166534;
+    border-radius: 5px;
+    min-width: 24px;
+}
+QDialog {
+    background-color: #111827;
+    color: #e5e7eb;
+}
+QDialogButtonBox QPushButton {
+    background-color: #166534;
+    color: #ecfdf5;
+}
+QLabel {
+    color: #e5e7eb;
+}
+QGroupBox {
+    color: #e5e7eb;
+    border: 1px solid #334155;
+    border-radius: 4px;
+}
+QSpinBox, QDoubleSpinBox, QLineEdit {
+    background-color: #0b1220;
+    color: #e5e7eb;
+    border: 1px solid #334155;
+    border-radius: 4px;
+}
