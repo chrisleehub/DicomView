@@ -1,0 +1,140 @@
+﻿#ifndef TRANSFERFUNCTIONEDITORCOMMANDS_H
+#define TRANSFERFUNCTIONEDITORCOMMANDS_H
+
+ 
+                                                                                                                       
+                                                                                              
+  
+
+#include <QUndoCommand>
+
+#include "transferfunctioneditor.h"
+
+#include <QColor>
+
+namespace dview {
+
+class TransferFunctionEditor::SetTransferFunctionCommand : public QUndoCommand {
+public:
+    SetTransferFunctionCommand(TransferFunctionEditor *editor, const TransferFunction &transferFunction);
+    virtual void redo();
+    virtual void undo();
+private:
+    TransferFunctionEditor *m_editor;
+    TransferFunction m_oldTransferFunction;
+    TransferFunction m_newTransferFunction;
+};
+
+class TransferFunctionEditor::SetNameCommand : public QUndoCommand {
+public:
+    SetNameCommand(TransferFunctionEditor *editor, const QString &name);
+    virtual void redo();
+    virtual void undo();
+private:
+    TransferFunctionEditor *m_editor;
+    QString m_oldName;
+    QString m_newName;
+};
+
+class TransferFunctionEditor::SetColorTransferFunctionCommand : public QUndoCommand {
+public:
+    SetColorTransferFunctionCommand(TransferFunctionEditor *editor, const ColorTransferFunction &colorTransferFunction);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    ColorTransferFunction m_oldColorTransferFunction;
+    ColorTransferFunction m_newColorTransferFunction;
+};
+
+class TransferFunctionEditor::SetScalarOpacityTransferFunctionCommand : public QUndoCommand {
+public:
+    SetScalarOpacityTransferFunctionCommand(TransferFunctionEditor *editor, const OpacityTransferFunction &scalarOpacityTransferFunction);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    OpacityTransferFunction m_oldScalarOpacityTransferFunction;
+    OpacityTransferFunction m_newScalarOpacityTransferFunction;
+};
+
+class TransferFunctionEditor::SetGradientOpacityTransferFunctionCommand : public QUndoCommand {
+public:
+    SetGradientOpacityTransferFunctionCommand(TransferFunctionEditor *editor, const OpacityTransferFunction &gradientOpacityTransferFunction);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    OpacityTransferFunction m_oldGradientOpacityTransferFunction;
+    OpacityTransferFunction m_newGradientOpacityTransferFunction;
+};
+
+class TransferFunctionEditor::AddColorPointCommand : public QUndoCommand {
+public:
+    AddColorPointCommand(TransferFunctionEditor *editor, double x, const QColor &color);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    double m_x;
+    QColor m_color;
+};
+
+class TransferFunctionEditor::RemoveColorPointCommand : public QUndoCommand {
+public:
+    RemoveColorPointCommand(TransferFunctionEditor *editor, double x);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    double m_x;
+    QColor m_color;
+};
+
+class TransferFunctionEditor::AddScalarOpacityPointCommand : public QUndoCommand {
+public:
+    AddScalarOpacityPointCommand(TransferFunctionEditor *editor, double x, double opacity);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    double m_x;
+    double m_opacity;
+};
+
+class TransferFunctionEditor::RemoveScalarOpacityPointCommand : public QUndoCommand {
+public:
+    RemoveScalarOpacityPointCommand(TransferFunctionEditor *editor, double x);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    double m_x;
+    double m_opacity;
+};
+
+class TransferFunctionEditor::AddGradientOpacityPointCommand : public QUndoCommand {
+public:
+    AddGradientOpacityPointCommand(TransferFunctionEditor *editor, double y, double opacity);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    double m_y;
+    double m_opacity;
+};
+
+class TransferFunctionEditor::RemoveGradientOpacityPointCommand : public QUndoCommand {
+public:
+    RemoveGradientOpacityPointCommand(TransferFunctionEditor *editor, double y);
+    virtual void undo();
+    virtual void redo();
+private:
+    TransferFunctionEditor *m_editor;
+    double m_y;
+    double m_opacity;
+};
+
+} 
+
+#endif 
