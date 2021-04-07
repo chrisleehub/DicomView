@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<upgradeDatabase minimumDatabaseRevisionRequired="6516">
+    <upgradeDatabaseToRevision updateToRevision="7661">
+        <upgradeCommand>ALTER TABLE IMAGE ADD COLUMN NumberOfOverlays INTEGER</upgradeCommand>
+    </upgradeDatabaseToRevision>
+    <upgradeDatabaseToRevision updateToRevision="7735">
+        <upgradeCommand>
+            CREATE TABLE DisplayShutter
+            (
+            ID                            INTEGER PRIMARY KEY AUTOINCREMENT,
+            Shape                         TEXT,
+            ShutterValue                  INTEGER,
+            PointsList                    TEXT,
+            ImageInstanceUID              TEXT,
+            ImageFrameNumber              INTEGER,
+            FOREIGN KEY (ImageInstanceUID, ImageFrameNumber) REFERENCES Image (SOPInstanceUID, FrameNumber)
+            );
+        </upgradeCommand>
+    </upgradeDatabaseToRevision>
+    <upgradeDatabaseToRevision updateToRevision="7794">
+        <upgradeCommand>
+            CREATE TABLE PACSRetrievedImages
+            (
+                ID                          INTEGER PRIMARY KEY AUTOINCREMENT,
+                AETitle                     TEXT,
+                Address                     TEXT,
+                QueryPort                   INTEGER
+            )
+        </upgradeCommand>
+        <upgradeCommand>CREATE UNIQUE INDEX IndexPacsDevice_AETitleAddressQueryPort ON PacsRetrievedImages(AETitle, Address, QueryPort)</upgradeCommand>
+        <upgradeCommand>ALTER TABLE IMAGE ADD COLUMN RetrievedPACSID INTEGER</upgradeCommand>
+    </upgradeDatabaseToRevision>
+    <upgradeDatabaseToRevision updateToRevision="9008">
+        <upgradeCommand>ALTER TABLE IMAGE ADD COLUMN ImagerPixelSpacing TEXT</upgradeCommand>
+        <upgradeCommand>ALTER TABLE IMAGE ADD COLUMN EstimatedRadiographicMagnificationFactor TEXT</upgradeCommand>
+    </upgradeDatabaseToRevision>
+    <upgradeDatabaseToRevision updateToRevision="9591">
+      <upgradeCommand>ALTER TABLE IMAGE ADD COLUMN TransferSyntaxUID TEXT</upgradeCommand>
+    </upgradeDatabaseToRevision>
+    <upgradeDatabaseToRevision updateToRevision="9592">
+        <upgradeCommand>
+            CREATE TABLE VoiLut
+            (
+                ID                  INTEGER PRIMARY KEY AUTOINCREMENT,
+                Lut                 BLOB,
+                ImageInstanceUID    TEXT,
+                ImageFrameNumber    INTEGER,
+                FOREIGN KEY (ImageInstanceUID, ImageFrameNumber) REFERENCES Image (SOPInstanceUID, FrameNumber)
+            );
+        </upgradeCommand>
+    </upgradeDatabaseToRevision>
+    <upgradeDatabaseToRevision updateToRevision="9593">
+        <upgradeCommand>
+            CREATE TABLE EncapsulatedDocument
+            (
+                SOPInstanceUID                  TEXT PRIMARY KEY,
+                TransferSyntaxUID               TEXT,
+                InstanceNumber                  TEXT,
+                DocumentTitle                   TEXT,
+                MimeTypeOfEncapsulatedDocument  TEXT,
+                RetrievedPacsID                 INTEGER,
+                StudyInstanceUID                TEXT,
+                SeriesInstanceUID               TEXT
+            );
+        </upgradeCommand>
+    </upgradeDatabaseToRevision>
+    <upgradeDatabaseToRevision updateToRevision="9594">
+        <upgradeCommand>PRAGMA journal_mode=WAL;</upgradeCommand>
+    </upgradeDatabaseToRevision>
+    <upgradeDatabaseToRevision updateToRevision="9595">
+        <!-- The intent goal is to remove the NOT NULL constraint from Study.ID. To achieve it we need to use the "12-step generalized ALTER TABLE procedure
+             described in the SQLite documentation: https://www.sqlite.org/lang_altertable.html#otheralter
+             The simpler 9-step procedure should in fact be enough but it can't be applied without changing C++ code. -->
+        <upgradeCommand>PRAGMA foreign_keys=OFF;</upgradeCommand>
+        <upgradeCommand>BEGIN TRANSACTION;</upgradeCommand>
+        <upgradeCommand>
+            CREATE TABLE new_Study
+            (
+                InstanceUID             TEXT PRIMARY KEY,
+                PatientID               TEXT NOT NULL,
+                ID                      TEXT,
+                PatientAge              TEXT,
+                PatientWeigth           REAL,
+                PatientHeigth           REAL,
+                Modalities              TEXT,
+                Date                    TEXT,
+                Time                    TEXT,
+                AccessionNumber         TEXT,
+                Description             TEXT,
+                ReferringPhysicianName  TEXT,
+                LastAccessDate          TEXT,
+                RetrievedDate           TEXT,
+                RetrievedTime           TEXT,
+                State                   INTEGER
+            );
+        </upgradeCommand>
+        <upgradeCommand>INSERT INTO new_Study SELECT * FROM Study;</upgradeCommand>
+        <upgradeCommand>DROP TABLE Study;</upgradeCommand>
+        <upgradeCommand>ALTER TABLE new_Study RENAME TO Study;</upgradeCommand>
+        <upgradeCommand>COMMIT;</upgradeCommand>
+        <upgradeCommand>PRAGMA foreign_keys=ON;</upgradeCommand>
+    </upgradeDatabaseToRevision>
+</upgradeDatabase>
