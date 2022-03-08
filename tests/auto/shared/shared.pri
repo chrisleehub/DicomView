@@ -1,0 +1,2 @@
+
+HEADERS += $$PWD/autotest.h
