@@ -1,0 +1,130 @@
+﻿#include "standardizeduptakevalueformulacalculator.h"
+
+#include "dicomtagreader.h"
+#include "dicomsequenceattribute.h"
+#include "dicomvalueattribute.h"
+#include "dicomsequenceitem.h"
+#include "decaycorrectionfactorformulacalculator.h"
+
+namespace dview {
+
+StandardizedUptakeValueFormulaCalculator::StandardizedUptakeValueFormulaCalculator()
+ : StandardizedUptakeValueFormula(), FormulaCalculator()
+{
+    m_activityConcentrationInImageUnits = 0.0;
+    m_decayCorrectionCalculator = new DecayCorrectionFactorFormulaCalculator();
+    m_philipsConversionFactorToBqMl = 0.0;
+
+    initializeCommonFormulaComponentParameters();
+}
+
+StandardizedUptakeValueFormulaCalculator::~StandardizedUptakeValueFormulaCalculator()
+{
+    delete m_decayCorrectionCalculator;
+}
+
+void StandardizedUptakeValueFormulaCalculator::setActivityConcentrationInImageUnits(double activityConcentration)
+{
+    m_activityConcentrationInImageUnits = activityConcentration;
+}
+
+bool StandardizedUptakeValueFormulaCalculator::canCompute()
+{
+    gatherRequiredParameters();
+    return parameterValuesAreValid();
+}
+
+double StandardizedUptakeValueFormulaCalculator::compute()
+{
+    gatherRequiredCommonFormulaComponentParameters();
+    gatherRequiredParameters();
+
+    double activityConcentrationInBqML = m_activityConcentrationInImageUnits;
+    if (m_pixelValueUnits == "CNTS" && m_philipsConversionFactorToBqMl != 0.0)
+    {
+        activityConcentrationInBqML *= m_philipsConversionFactorToBqMl;
+    }
+
+    return StandardizedUptakeValueFormula::compute(activityConcentrationInBqML, m_injectedDoseInBq, m_decayCorrectionFactor, getNormalizationFactor());
+}
+
+void StandardizedUptakeValueFormulaCalculator::initializeCommonFormulaComponentParameters()
+{
+    m_injectedDoseInBq = 0.0;
+    m_pixelValueUnits = "";
+    m_decayCorrectionFactor = 0.0;
+}
+
+bool StandardizedUptakeValueFormulaCalculator::parameterValuesAreValid() const
+{
+    return commonFormulaComponentParameterValuesAreValid() && normalizationFactorValueIsValid();
+}
+
+bool StandardizedUptakeValueFormulaCalculator::commonFormulaComponentParameterValuesAreValid() const
+{
+    if (m_pixelValueUnits != "BQML" && m_philipsConversionFactorToBqMl == 0.0)
+    {
+        return false;
+    }
+
+    if (m_injectedDoseInBq != 0.0 && m_decayCorrectionFactor != 0.0)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+void StandardizedUptakeValueFormulaCalculator::gatherRequiredParameters()
+{
+    gatherRequiredCommonFormulaComponentParameters();
+    gatherRequiredNormalizationFactorParameter();
+}
+
+void StandardizedUptakeValueFormulaCalculator::gatherRequiredCommonFormulaComponentParameters()
+{
+    initializeCommonFormulaComponentParameters();
+    
+    gatherRequiredCommonFormulaComponentParameters(m_tagReaderSource);
+
+    m_decayCorrectionCalculator->setDataSource(m_tagReaderSource);
+    if (m_decayCorrectionCalculator->canCompute())
+    {
+        m_decayCorrectionFactor = m_decayCorrectionCalculator->compute();
+    }
+}
+
+void StandardizedUptakeValueFormulaCalculator::gatherRequiredCommonFormulaComponentParameters(DICOMTagReader *tagReader)
+{
+    if (!tagReader)
+    {
+        return;
+    }
+    
+    
+    DICOMSequenceAttribute *radiopharmaceuticalInfoSequence = tagReader->getSequenceAttribute(DICOMRadiopharmaceuticalInformationSequence);
+    if (radiopharmaceuticalInfoSequence)
+    {
+        if (!radiopharmaceuticalInfoSequence->getItems().isEmpty())
+        {
+            
+            
+            m_injectedDoseInBq = radiopharmaceuticalInfoSequence->getItems().first()->getValueAttribute(DICOMRadionuclideTotalDose)->getValueAsDouble();
+        }
+    }
+
+    m_pixelValueUnits = tagReader->getValueAttributeAsQString(DICOMUnits);
+
+    if (m_pixelValueUnits == "CNTS")
+    {
+        DICOMTag philipsActivityConcentrationScaleFactor(0x7053, 0x1009);
+        if (tagReader->tagExists(philipsActivityConcentrationScaleFactor))
+        {
+            m_philipsConversionFactorToBqMl = tagReader->getValueAttributeAsQString(philipsActivityConcentrationScaleFactor).toDouble();
+        }
+    }
+}
+
+} 
