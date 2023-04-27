@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 100 100">
+  <rect x="6" y="6" width="88" height="88" rx="18" fill="#111827" stroke="#22c55e" stroke-width="6"/>
+  <path fill="#ffffff" fill-rule="evenodd"
+        d="M20 25H42C56 25 64 33 64 50C64 67 56 75 42 75H20V25ZM30 35V65H41C48 65 52 61 52 50C52 39 48 35 41 35H30Z"/>
+  <path fill="#22c55e"
+        d="M70 25H82L72 75H60L50 25H62L66 55L70 25Z"/>
+</svg>
