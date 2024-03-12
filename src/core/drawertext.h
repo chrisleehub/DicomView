@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#ifndef DVIEWDRAWERTEXT_H
 #define DVIEWDRAWERTEXT_H
 
