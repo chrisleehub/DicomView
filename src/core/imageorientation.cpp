@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#include "imageorientation.h"
 
 #include <QStringList>
