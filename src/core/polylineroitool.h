@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#ifndef DVIEWPOLYLINEROITOOL_H
 #define DVIEWPOLYLINEROITOOL_H
 
