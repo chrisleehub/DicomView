@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#include "studylayoutmapper.h"
 
 #include "optimalviewersgridestimator.h"
