@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#ifndef QEXPORTERTOOL_H
 #define QEXPORTERTOOL_H
 
