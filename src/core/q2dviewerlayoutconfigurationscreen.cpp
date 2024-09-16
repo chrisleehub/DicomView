@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#include "q2dviewerlayoutconfigurationscreen.h"
 
 #include "coresettings.h"
