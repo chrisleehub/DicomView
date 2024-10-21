@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#include "externalapplicationsmanager.h"
 
 #include "coresettings.h"
