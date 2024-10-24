@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#include "pacsmanager.h"
 
 #include "inputoutputsettings.h"
