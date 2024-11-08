@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#include "qhangingprotocolsgroupwidget.h"
 
 #include "gridicon.h"
