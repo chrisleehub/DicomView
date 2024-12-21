@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#include "griditerator.h"
 
 namespace dview {
