@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#include "distancemeasurecomputer.h"
 
 #include "drawerline.h"
