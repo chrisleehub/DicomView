@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#ifndef DVIEWPATIENTFILLER_H
 #define DVIEWPATIENTFILLER_H
 
