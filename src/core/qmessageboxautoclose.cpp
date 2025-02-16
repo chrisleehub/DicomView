@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#include "qmessageboxautoclose.h"
 
 namespace dview {
