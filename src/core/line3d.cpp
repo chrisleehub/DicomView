@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#include "line3d.h"
 
 namespace dview {
