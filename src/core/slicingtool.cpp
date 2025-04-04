@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#include "slicingtool.h"
 
 #include "mathtools.h"
