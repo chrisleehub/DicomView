@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#include "applyhangingprotocolqviewercommand.h"
 
 #include "q2dviewerwidget.h"
