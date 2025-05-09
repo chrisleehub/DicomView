@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#ifndef PACSDEVICE
 #define PACSDEVICE
 
