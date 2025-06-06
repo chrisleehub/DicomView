@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#ifndef DVIEWTOOLREGISTRY_H
 #define DVIEWTOOLREGISTRY_H
 
