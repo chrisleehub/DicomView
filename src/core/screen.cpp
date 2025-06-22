@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#include "screen.h"
 
 #include <QString>
