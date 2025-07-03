@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#include "qtransferfunctionintervaleditor.h"
 
 #include <QColorDialog>
