@@ -1,3 +1,4 @@
+// note: reviewed
 include(defaultdirectories.pri)
 
 INCLUDEPATH += $${VTKINCLUDEDIR}
