@@ -1,3 +1,4 @@
+// note: reviewed
 ﻿#include "gridicon.h"
 
 namespace dview {
