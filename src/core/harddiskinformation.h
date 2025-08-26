@@ -1,4 +1,3 @@
-// note: reviewed
 ﻿#ifndef HARDDISKINFORMATION_H
 #define HARDDISKINFORMATION_H
 
